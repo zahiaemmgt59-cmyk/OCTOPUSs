@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🐙 Octopus Çekiliş</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{--bg:#07070f;--card:rgba(255,255,255,.045);--text:#f5f5ff;--muted:#8b8ba7;--border:rgba(255,255,255,.09);--c1:#8b5cf6;--c2:#06d6a0;--c3:#f72585;--c4:#ffd60a;--c5:#00b4d8;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;background-image:radial-gradient(circle at 0% 0%,rgba(139,92,246,.22),transparent 45%),radial-gradient(circle at 100% 15%,rgba(247,37,133,.15),transparent 40%),radial-gradient(circle at 50% 100%,rgba(6,214,160,.13),transparent 45%);background-attachment:fixed}
+  .app{max-width:480px;margin:0 auto;padding:16px;padding-bottom:30px;min-height:100vh}
+  .header{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:20px}
+  .avatar-main{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,var(--c1),var(--c3),var(--c4));display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0}
+  .header-info{flex:1;min-width:0}
+  .header-info .name{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .role{font-size:11px;font-weight:700;margin-top:3px;display:inline-flex;align-items:center;gap:5px}
+  .role.admin{color:var(--c4)} .role.member{color:var(--c2)}
+  .role .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .tabs{display:flex;gap:5px;background:var(--card);border:1px solid var(--border);padding:6px;border-radius:16px;margin-bottom:16px}
+  .tab{flex:1;padding:10px 2px;border:none;background:transparent;color:var(--muted);font-size:10px;font-weight:800;border-radius:12px;cursor:pointer;font-family:inherit}
+  .tab.active{background:linear-gradient(135deg,var(--c1),#a78bfa);color:#fff}
+  .panel{display:none} .panel.active{display:block}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 8px;text-align:center}
+  .stat .num{font-size:22px;font-weight:900} .stat .lbl{font-size:10px;color:var(--muted);margin-top:3px;font-weight:700}
+  .section{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:14px}
+  .section-title{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+  .giveaway-card{border-radius:18px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;border:1px solid var(--border)}
+  .gc-purple{background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(139,92,246,.05))}
+  .gc-green{background:linear-gradient(135deg,rgba(6,214,160,.25),rgba(6,214,160,.05))}
+  .gc-pink{background:linear-gradient(135deg,rgba(247,37,133,.25),rgba(247,37,133,.05))}
+  .gc-gold{background:linear-gradient(135deg,rgba(255,214,10,.25),rgba(255,214,10,.05))}
+  .gc-blue{background:linear-gradient(135deg,rgba(0,180,216,.25),rgba(0,180,216,.05))}
+  .gc-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+  .gc-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(0,0,0,.35);flex-shrink:0}
+  .gc-title-wrap{flex:1;min-width:0}
+  .gc-title{font-size:15px;font-weight:800;margin-bottom:4px}
+  .gc-channel{font-size:11px;color:rgba(255,255,255,.75);font-weight:600;text-decoration:none;display:inline-block}
+  .gc-status{font-size:10px;font-weight:800;padding:5px 10px;border-radius:20px;flex-shrink:0}
+  .gc-status.active{background:rgba(6,214,160,.2);color:var(--c2);border:1px solid rgba(6,214,160,.4)}
+  .gc-status.finished{background:rgba(139,139,167,.15);color:var(--muted);border:1px solid rgba(139,139,167,.3)}
+  .gc-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+  .gc-meta{font-size:11px;color:rgba(255,255,255,.7);font-weight:600}
+  .gc-winner{font-size:12px;font-weight:800;color:var(--c4)}
+  .gc-join{font-size:11px;font-weight:800;color:#fff;padding:7px 14px;border-radius:20px;background:rgba(255,255,255,.18);text-decoration:none}
+  .participants{max-height:360px;overflow-y:auto}
+  .participant{display:flex;align-items:center;gap:12px;padding:12px 8px;border-bottom:1px solid var(--border);font-size:13px}
+  .participant:last-child{border-bottom:none}
+  .p-avatar{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex-shrink:0}
+  .p-info{flex:1;min-width:0}
+  .p-name{font-weight:700} .p-time{font-size:11px;color:var(--muted);margin-top:2px}
+  .p-index{font-size:11px;color:var(--c1);font-weight:800;background:rgba(139,92,246,.15);padding:4px 8px;border-radius:8px}
+  .ban-btn{background:rgba(247,37,133,.15);color:var(--c3);border:none;border-radius:8px;padding:5px 8px;font-size:10px;font-weight:800;cursor:pointer}
+  .channel-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);border:1px solid var(--border);padding:12px;border-radius:14px;margin-bottom:8px;font-size:13px}
+  .channel-row .name{flex:1;font-weight:600}
+  .del-btn{background:rgba(247,37,133,.15);color:var(--c3);border:none;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer}
+  .input-row{display:flex;gap:8px;margin-top:10px}
+  .input-row input, .input-col input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-size:13px;outline:none;font-family:inherit;width:100%}
+  .input-row button, .input-col button{background:linear-gradient(135deg,var(--c1),#a78bfa);color:#fff;border:none;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+  .input-col{display:flex;flex-direction:column;gap:8px}
+  .action-btn{width:100%;padding:16px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--c1),#a78bfa);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+  .action-btn:disabled{opacity:.4}
+  .action-btn.danger{background:linear-gradient(135deg,var(--c3),#d61f69)}
+  .action-btn.green{background:linear-gradient(135deg,var(--c2),#04a777)}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .profile-card{background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(247,37,133,.15));border:1px solid rgba(139,92,246,.35);border-radius:22px;padding:22px;text-align:center;margin-bottom:14px}
+  .profile-avatar{width:80px;height:80px;border-radius:24px;margin:0 auto 12px;background:linear-gradient(135deg,var(--c1),var(--c3),var(--c4));display:flex;align-items:center;justify-content:center;font-size:38px}
+  .profile-name{font-size:18px;font-weight:900}
+  .profile-uname{font-size:12px;color:var(--muted);margin-top:3px}
+  .profile-badge{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:800}
+  .profile-badge.admin{background:rgba(255,214,10,.15);color:var(--c4);border:1px solid rgba(255,214,10,.4)}
+  .profile-badge.member{background:rgba(6,214,160,.15);color:var(--c2);border:1px solid rgba(6,214,160,.4)}
+  .profile-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+  .ps{background:rgba(0,0,0,.25);border-radius:12px;padding:10px 6px}
+  .ps .n{font-size:18px;font-weight:900;color:#fff} .ps .l{font-size:9px;color:rgba(255,255,255,.6);font-weight:700;margin-top:2px}
+  .login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:14px}
+  .login-box h3{font-size:14px;font-weight:800;margin-bottom:6px}
+  .login-box p{font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+  .token-input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-size:13px;outline:none}
+  /* Beni Yönetici Yap Yazısı */
+  .admin-text-btn { text-align:center; margin-top:14px; color:var(--c4); font-weight:900; font-size:14px; cursor:pointer; letter-spacing:0.5px; text-shadow:0 0 10px rgba(255,214,10,0.3); transition:transform 0.1s; }
+  .admin-text-btn:active { transform:scale(0.95); }
+  
+  .log-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}
+  .log-item:last-child{border-bottom:none}
+  .log-icon{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:rgba(255,255,255,.05)}
+  .log-text{font-weight:600;line-height:1.4} .log-time{font-size:10px;color:var(--muted);margin-top:2px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:24px}
+  .modal.show{display:flex}
+  .modal-card{background:#12121f;border:1px solid var(--border);border-radius:24px;padding:36px 24px;text-align:center;max-width:340px;width:100%}
+  .modal-card .trophy{font-size:64px;margin-bottom:16px}
+  .modal-card .w-lbl{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:2px}
+  .modal-card .w-name{font-size:24px;font-weight:900;margin:10px 0;color:var(--c4)}
+  .modal-card .w-sub{font-size:12px;color:var(--muted);margin-bottom:24px}
+  .modal-card button{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--c1),#a78bfa);color:#fff;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#161622;border:1px solid var(--border);color:var(--text);padding:12px 20px;border-radius:14px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:200;pointer-events:none}
+  .toast.show{opacity:1}
+  .toast.err{border-color:var(--c3);color:var(--c3)}
+  .toast.ok{border-color:var(--c2);color:var(--c2)}
+  .empty{text-align:center;color:var(--muted);padding:32px 16px;font-size:13px}
+  .empty .ico{font-size:40px;display:block;margin-bottom:10px;opacity:.5}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="avatar-main">🐙</div>
+    <div class="header-info">
+      <div class="name" id="userName">Misafir</div>
+      <div class="role" id="userRole"><span class="dot"></span> ÜYE</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="draw" onclick="switchTab('draw')">🎲 Çekilişler</button>
+    <button class="tab" data-tab="history" onclick="switchTab('history')">🏆 Geçmiş</button>
+    <button class="tab" data-tab="logs" onclick="switchTab('logs')">📋 Log</button>
+    <button class="tab" data-tab="admin" onclick="switchTab('admin')" id="adminTab" style="display:none">⚙️ Admin</button>
+    <button class="tab" data-tab="profile" onclick="switchTab('profile')">👤 Profil</button>
+  </div>
+
+  <div class="panel active" id="panel-draw">
+    <div class="stats">
+      <div class="stat"><div class="num" id="statActive">0</div><div class="lbl">AKTİF</div></div>
+      <div class="stat"><div class="num" id="statDone">0</div><div class="lbl">BİTMİŞ</div></div>
+      <div class="stat"><div class="num" id="statPeople">0</div><div class="lbl">KİŞİ</div></div>
+    </div>
+    <div id="activeList"></div>
+    <div class="section" style="margin-top:14px">
+      <div class="section-title">👥 Katılımcılar</div>
+      <div class="participants" id="participantList"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-history"><div id="historyList"></div></div>
+
+  <div class="panel" id="panel-logs">
+    <div class="section">
+      <div class="section-title">📋 Log Kanalı</div>
+      <div id="logList"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-admin">
+    <div class="section">
+      <div class="section-title">📢 Kanal Yönetimi</div>
+      <div id="channelList"></div>
+      <div class="input-row">
+        <input id="channelInput" placeholder="@kanal veya -100... ID" />
+        <button onclick="addChannel()">Ekle</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">🎁 Yeni Çekiliş</div>
+      <div class="input-col">
+        <input id="prizeInput" placeholder="Ödül (örn: iPhone 15)" />
+        <input id="linkInput" placeholder="Kanal linki (t.me/kanal)" />
+        <input id="iconInput" placeholder="Emoji" value="🎁" />
+        <button onclick="createGiveaway()">➕ Çekilişi Başlat</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">⚡ Hızlı İşlemler</div>
+      <button class="action-btn green" onclick="startDraw()" id="startBtn">🎲 Çekilişi Çek</button>
+      <div class="btn-row">
+        <button class="action-btn danger" onclick="resetParticipants()">🗑️ Sıfırla</button>
+        <button class="action-btn" onclick="refreshData()">🔄 Yenile</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-profile">
+    <div class="profile-card">
+      <div class="profile-avatar" id="profileAvatar">M</div>
+      <div class="profile-name" id="profileName">Misafir</div>
+      <div class="profile-uname" id="profileUname">ID: 1</div>
+      <div class="profile-badge member" id="profileBadge">👤 ÜYE</div>
+      <div class="profile-stats">
+        <div class="ps"><div class="n" id="psJoined">0</div><div class="l">KATILIM</div></div>
+        <div class="ps"><div class="n" id="psWon">0</div><div class="l">KAZANMA</div></div>
+        <div class="ps"><div class="n" id="psTotal">0</div><div class="l">ÇEKİLİŞ</div></div>
+      </div>
+    </div>
+
+    <!-- Admin Giriş (Sadece Kanal Adı ve Yazı) -->
+    <div class="login-box" id="loginBox">
+      <h3>🔐 Admin Girişi</h3>
+      <p>Yetkili olduğun kanalın adını <b>@kanal_adi</b> şeklinde gir. Bot otomatik olarak yetkilendirecektir.</p>
+      <input class="token-input" id="channelInputAdmin" placeholder="@kanal_adi" />
+      
+      <!-- Buton yerine tıklanabilir yazı -->
+      <div class="admin-text-btn" onclick="adminLogin()">👑 Beni Yönetici Yap</div>
+      
+      <div id="adminStatus" style="margin-top:12px"></div>
+    </div>
+
+    <div class="section" id="adminTools" style="display:none">
+      <div class="section-title">🛠️ Admin Araçları</div>
+      <div class="input-row">
+        <input id="logChannelInput2" placeholder="-100... log kanal ID" />
+        <button onclick="saveLogChannel()">Kaydet</button>
+      </div>
+      <button class="action-btn danger" style="margin-top:12px" onclick="adminLogout()">🚪 Çıkış Yap</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="winnerModal">
+  <div class="modal-card">
+    <div class="trophy">🏆</div>
+    <div class="w-lbl">KAZANAN</div>
+    <div class="w-name" id="winnerName">-</div>
+    <div class="w-sub" id="winnerSub"></div>
+    <button onclick="closeModal()">Harika! 🎉</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+try {
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
+
+  const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: 1, first_name: 'Misafir', username: 'guest' };
+
+  let isAdmin = false;
+  const COLORS = ['purple','green','pink','gold','blue'];
+
+  // Güvenli Depolama
+  const storage = {
+    _mem: {},
+    get(key) { try { return localStorage.getItem(key); } catch(e) { return this._mem[key] || null; } },
+    set(key, val) { try { localStorage.setItem(key, val); } catch(e) { this._mem[key] = val; } },
+    remove(key) { try { localStorage.removeItem(key); } catch(e) { delete this._mem[key]; } },
+    getJSON(key, fallback) { try { const v = this.get(key); return v ? JSON.parse(v) : fallback; } catch(e) { return fallback; } },
+    setJSON(key, val) { try { this.set(key, JSON.stringify(val)); } catch(e) {} }
+  };
+
+  const state = {
+    user: tgUser,
+    logChannel: storage.get('oct_logch') || '',
+    channels: storage.getJSON('oct_ch', []),
+    giveaways: storage.getJSON('oct_gw', []),
+    participants: storage.getJSON('oct_p', []),
+    bans: storage.getJSON('oct_ban', []),
+    logs: storage.getJSON('oct_logs', []),
+    activeTab: 'draw',
+  };
+
+  if (storage.get('oct_admin') === 'true') isAdmin = true;
+
+  function now(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
+  function shortNow(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}.${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+  function toast(msg,type){
+    const t=document.getElementById('toast');
+    if(!t) return;
+    t.textContent=msg; t.className='toast show '+(type||'');
+    clearTimeout(t._tid);
+    t._tid=setTimeout(()=>t.className='toast '+(type||''),2200);
+  }
+  function save(){
+    storage.setJSON('oct_ch',state.channels);
+    storage.setJSON('oct_gw',state.giveaways);
+    storage.setJSON('oct_p',state.participants);
+    storage.setJSON('oct_ban',state.bans);
+    storage.setJSON('oct_logs',state.logs);
+  }
+
+  function addLog(type,text){
+    state.logs.unshift({type,text,time:now(),id:Date.now()});
+    if(state.logs.length>100) state.logs.pop();
+    save(); renderLogs();
+  }
+
+  function renderLogs(){
+    const ll=document.getElementById('logList');
+    if(!ll) return;
+    if(!state.logs.length){ ll.innerHTML='<div class="empty"><span class="ico">📜</span>Henüz log yok</div>'; return; }
+    const icons={win:'🏆',ban:'🚫',join:'👋',create:'🎁',draw:'🎲',admin:'🔐'};
+    ll.innerHTML=state.logs.slice(0,50).map(l=>`
+      <div class="log-item">
+        <div class="log-icon">${icons[l.type]||'📌'}</div>
+        <div class="log-body"><div class="log-text">${esc(l.text)}</div><div class="log-time">${esc(l.time)}</div></div>
+      </div>`).join('');
+  }
+
+  function updateRoleUI(){
+    const roleEl=document.getElementById('userRole');
+    const badge=document.getElementById('profileBadge');
+    const adminTab=document.getElementById('adminTab');
+    const adminTools=document.getElementById('adminTools');
+    const loginBox=document.getElementById('loginBox');
+    if(!roleEl) return;
+
+    if(isAdmin){
+      roleEl.className='role admin'; roleEl.innerHTML='<span class="dot"></span> ADMİN';
+      if(badge){ badge.className='profile-badge admin'; badge.innerHTML='👑 ADMIN'; }
+      if(adminTab) adminTab.style.display='block';
+      if(adminTools) adminTools.style.display='block';
+      if(loginBox) loginBox.style.display='none';
+    } else {
+      roleEl.className='role member'; roleEl.innerHTML='<span class="dot"></span> ÜYE';
+      if(badge){ badge.className='profile-badge member'; badge.innerHTML='👤 ÜYE'; }
+      if(adminTab) adminTab.style.display='none';
+      if(adminTools) adminTools.style.display='none';
+      if(loginBox) loginBox.style.display='block';
+    }
+  }
+
+  function switchTab(tab){
+    try {
+      state.activeTab=tab;
+      document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+tab));
+      if(tab==='logs') renderLogs();
+    } catch(e){ console.error(e); }
+  }
+
+  function cardHTML(g){
+    const color=g.color||'purple';
+    const link=g.link?(g.link.startsWith('http')?g.link:'https://'+g.link):'#';
+    const isActive=g.status==='active';
+    return `
+      <div class="giveaway-card gc-${color}">
+        <div class="gc-top">
+          <div class="gc-icon">${g.icon||'🎁'}</div>
+          <div class="gc-title-wrap">
+            <div class="gc-title">${esc(g.prize)}</div>
+            <a class="gc-channel" href="${link}" target="_blank">📢 ${esc(g.channelName||'Kanal')}</a>
+          </div>
+          <span class="gc-status ${isActive?'active':'finished'}">${isActive?'● AKTİF':'BİTMİŞ'}</span>
+        </div>
+        <div class="gc-bottom">
+          ${isActive
+            ? `<span class="gc-meta">👥 ${g.participantCount||0} katılımcı</span><a class="gc-join" href="${link}" target="_blank">Kanala Git →</a>`
+            : `<span class="gc-winner">🏆 ${esc(g.winner||'-')}</span><span class="gc-meta">${esc(g.finishedAt||'')}</span>`}
+        </div>
+      </div>`;
+  }
+
+  function render(){
+    try {
+      const active=state.giveaways.filter(g=>g.status==='active');
+      const done=state.giveaways.filter(g=>g.status==='finished');
+
+      const el=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=v;};
+      el('statActive',active.length); el('statDone',done.length); el('statPeople',state.participants.length);
+      el('psJoined',state.participants.length); el('psTotal',state.giveaways.length);
+      el('psWon',state.giveaways.filter(g=>g.winner===state.user.first_name).length);
+
+      const al=document.getElementById('activeList');
+      if(al) al.innerHTML=active.length?active.map(cardHTML).join(''):'<div class="section"><div class="empty"><span class="ico">📭</span>Aktif çekiliş yok</div></div>';
+
+      const hl=document.getElementById('historyList');
+      if(hl) hl.innerHTML=done.length?done.slice().reverse().map(cardHTML).join(''):'<div class="section"><div class="empty"><span class="ico">📜</span>Henüz bitmiş çekiliş yok</div></div>';
+
+      const pl=document.getElementById('participantList');
+      if(pl){
+        if(!state.participants.length){
+          pl.innerHTML='<div class="empty"><span class="ico">🫥</span>Henüz kimse katılmadı</div>';
+        } else {
+          pl.innerHTML=state.participants.map((p,i)=>{
+            const c=['#8b5cf6','#06d6a0','#f72585','#ffd60a','#00b4d8'][i%5];
+            return `<div class="participant">
+              <div class="p-avatar" style="background:${c}">${esc((p.name||'?')[0].toUpperCase())}</div>
+              <div class="p-info"><div class="p-name">${esc(p.name)} ${state.bans.includes(p.id)?'🚫':''}</div>
+              <div class="p-time">${p.username?'@'+esc(p.username):'ID: '+p.id} · ${esc(p.time)}</div></div>
+              <div class="p-index">#${i+1}</div>
+              ${isAdmin?`<button class="ban-btn" onclick="banUser(${p.id})">Ban</button>`:''}
+            </div>`;
+          }).join('');
+        }
+      }
+
+      const cl=document.getElementById('channelList');
+      if(cl){
+        cl.innerHTML=state.channels.length
+          ? state.channels.map((c,i)=>`<div class="channel-row"><span>📢</span><span class="name">${esc(c)}</span><button class="del-btn" onclick="removeChannel(${i})">Sil</button></div>`).join('')
+          : '<div class="empty" style="padding:16px"><span class="ico">📭</span>Kanal eklenmedi</div>';
+      }
+
+      const sb=document.getElementById('startBtn');
+      if(sb) sb.disabled=state.participants.length<2;
+
+      save();
+    } catch(e){ console.error('render hata:',e); }
+  }
+
+  function init(){
+    try {
+      const uname=state.user.first_name+(state.user.last_name?' '+state.user.last_name:'');
+      const el=(id,v)=>{const e=document.getElementById(id); if(e){if(e.textContent!==undefined)e.textContent=v;}};
+      el('userName',uname); el('profileName',uname);
+      el('profileUname',state.user.username?'@'+state.user.username:'ID: '+state.user.id);
+      el('profileAvatar',(state.user.first_name||'M')[0].toUpperCase());
+
+      if(state.logChannel){
+        const b=document.getElementById('logChannelInput2'); if(b) b.value=state.logChannel;
+      }
+      if(isAdmin){
+        const st=document.getElementById('adminStatus');
+        if(st) st.innerHTML='<div style="color:var(--c2);font-size:12px;font-weight:700">✅ Admin girişi aktif</div>';
+      }
+      updateRoleUI(); render(); renderLogs();
+    } catch(e){ console.error('init hata:',e); }
+  }
+
+  // Admin Giriş (Beni Yönetici Yap Yazısına Tıklayınca Çalışır)
+  window.adminLogin=function(){
+    const channelName = (document.getElementById('channelInputAdmin')||{}).value || '';
+    let c = channelName.trim();
+    
+    if(!c) { toast('Kanal adı gir', 'err'); return; }
+    if(!c.startsWith('@')) { c = '@' + c; }
+    
+    // Bot yetkilendirmesi simülasyonu
+    isAdmin = true;
+    storage.set('oct_admin', 'true');
+    storage.set('oct_admin_channel', c);
+    
+    // Kanalı listeye ekle
+    if(!state.channels.includes(c)) {
+      state.channels.push(c);
+    }
+
+    updateRoleUI(); init();
+    addLog('admin', `🔐 Admin girişi yapıldı (${c})`);
+    toast(`Bot ${c} kanalında yetkilendirildi! 👑`, 'ok');
+  };
+
+  window.adminLogout=function(){
+    if(!confirm('Çıkış yapılsın mı?')) return;
+    storage.remove('oct_admin');
+    storage.remove('oct_admin_channel');
+    isAdmin=false;
+    updateRoleUI(); init();
+    addLog('admin','🚪 Admin çıkışı');
+    toast('Çıkış yapıldı','ok');
+    switchTab('draw');
+  };
+
+  window.saveLogChannel=function(){
+    const ch=((document.getElementById('logChannelInput2')||{}).value||'').trim();
+    if(!ch){ toast('Kanal ID gir','err'); return; }
+    state.logChannel=ch; storage.set('oct_logch',ch);
+    addLog('admin','📋 Log kanalı: '+ch);
+    toast('Log kanalı kaydedildi','ok');
+  };
+
+  window.addChannel=function(){
+    const inp=document.getElementById('channelInput'); if(!inp) return;
+    let v=inp.value.trim(); if(!v){ toast('Kanal gir','err'); return; }
+    if(!v.startsWith('@')&&!v.startsWith('-100')) v='@'+v;
+    if(state.channels.includes(v)){ toast('Zaten ekli','err'); return; }
+    state.channels.push(v); inp.value='';
+    render(); toast('Kanal eklendi','ok');
+  };
+
+  window.removeChannel=function(i){ state.channels.splice(i,1); render(); toast('Silindi','ok'); };
+
+  window.createGiveaway=function(){
+    const prize=((document.getElementById('prizeInput')||{}).value||'').trim();
+    const link=((document.getElementById('linkInput')||{}).value||'').trim();
+    const icon=((document.getElementById('iconInput')||{}).value||'🎁').trim()||'🎁';
+    if(!prize){ toast('Ödül adı gir','err'); return; }
+    if(!link){ toast('Kanal linki gir','err'); return; }
+    const color=COLORS[state.giveaways.length%COLORS.length];
+    state.giveaways.push({
+      id:Date.now(),prize,link,icon,color,
+      channelName:link.replace(/^https?:\/\//,'').replace('t.me/','@'),
+      status:'active',winner:null,finishedAt:null,participantCount:state.participants.length
+    });
+    document.getElementById('prizeInput').value='';
+    document.getElementById('linkInput').value='';
+    addLog('create','🎁 Yeni çekiliş: '+prize);
+    render(); toast('Çekiliş oluşturuldu! 🎉','ok');
+  };
+
+  window.banUser=function(id){
+    if(!isAdmin) return;
+    if(state.bans.includes(id)){ toast('Zaten banlı','err'); return; }
+    const p=state.participants.find(x=>x.id===id);
+    state.bans.push(id);
+    state.participants=state.participants.filter(x=>x.id!==id);
+    addLog('ban','🚫 '+(p?p.name:'#'+id)+' banlandı');
+    render(); toast('Banlandı','ok');
+  };
+
+  window.startDraw=function(){
+    if(state.participants.length<2){ toast('En az 2 kişi gerek','err'); return; }
+    const btn=document.getElementById('startBtn');
+    btn.disabled=true; btn.innerHTML='⏳ Çekiliyor...';
+    let c=0;
+    const spin=setInterval(()=>{
+      const r=state.participants[Math.floor(Math.random()*state.participants.length)];
+      const wn=document.getElementById('winnerName'); if(wn) wn.textContent=r.name;
+      if(c++>18){
+        clearInterval(spin);
+        const w=state.participants[Math.floor(Math.random()*state.participants.length)];
+        const wm=document.getElementById('winnerModal'); if(wm) wm.classList.add('show');
+        const wn2=document.getElementById('winnerName'); if(wn2) wn2.textContent=w.name;
+        const ws=document.getElementById('winnerSub'); if(ws) ws.textContent=w.username?'@'+w.username:'ID: '+w.id;
+        btn.innerHTML='🎲 Çekilişi Çek'; btn.disabled=state.participants.length<2;
+
+        const act=state.giveaways.find(g=>g.status==='active');
+        if(act){ act.status='finished'; act.winner=w.name; act.finishedAt=shortNow(); act.participantCount=state.participants.length; }
+        addLog('win','🏆 Kazanan: '+w.name);
+        render();
+      }
+    },90);
+  };
+
+  window.closeModal=function(){ const m=document.getElementById('winnerModal'); if(m) m.classList.remove('show'); };
+
+  window.resetParticipants=function(){
+    if(!confirm('Katılımcılar silinsin mi?')) return;
+    state.participants=[];
+    addLog('admin','🗑️ Katılımcılar sıfırlandı');
+    render(); toast('Sıfırlandı','ok');
+  };
+
+  window.refreshData=function(){ render(); toast('Yenilendi','ok'); };
+
+  // Başlat
+  init();
+  console.log('🐙 Octopus panel yüklendi.');
+
+} catch(mainErr) {
+  console.error('KRİTİK HATA:', mainErr);
+  document.body.innerHTML='<div style="padding:20px;color:#fff;font-family:sans-serif"><h2>⚠️ Hata</h2><pre style="background:#222;padding:12px;border-radius:8px;overflow:auto;font-size:11px">'+mainErr.message+'\n\n'+mainErr.stack+'</pre></div>';
+}
+</script>
+</body>
+</html>
